@@ -196,6 +196,12 @@ instance T.Processor Ara where
               let mInfTrees
                     | verboseOutput p = Just (documentsIT, documentsITNum)
                     | otherwise = Nothing
+              -- Force ARA's results here, so a failure inside them is caught below and not
+              -- raised later while TcT prints the proof or computes the certificate.
+              _ <- E.evaluate $
+                bigO `seq` length sigs `seq` length cfSigs `seq` length baseCtrs `seq`
+                length strictRls `seq` length weakRls `seq` RS.size strictRules' `seq`
+                RS.size strictDPs' `seq` ()
               return $
                 T.succeedWith
                   (Applicable . Order $ AraProof sigs cfSigs baseCtrs strictRls weakRls mInfTrees)
