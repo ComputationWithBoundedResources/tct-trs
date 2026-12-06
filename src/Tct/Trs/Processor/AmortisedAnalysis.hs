@@ -209,7 +209,11 @@ instance T.Processor Ara where
                       isNothing (araRuleShifting p) -- always finished
                      then T.Null
                      else T.Opt $ T.toId newProb'))
-          (\(_ :: ProgException) -> return $ T.abortWith (Applicable (Incompatible :: OrientationProof (AraProof F V))))
+          -- Any synchronous failure inside ARA (not only a 'ProgException') makes the processor
+          -- inapplicable instead of terminating TcT; asynchronous exceptions (timeouts) propagate.
+          (\(e :: E.SomeException) -> case E.fromException e of
+              Just (_ :: E.SomeAsyncException) -> E.throwIO e
+              Nothing -> return $ T.abortWith (Applicable (Incompatible :: OrientationProof (AraProof F V))))
 
 certification :: T.Complexity -> T.Optional T.Id T.Certificate -> T.Certificate
 certification comp cert = case cert of
