@@ -15,7 +15,7 @@ extra-deps:
  - git: https://github.com/ComputationWithBoundedResources/hoca
    commit: 69f85a4025dfba3a691ac11793c6da9264a7a89d
  - git: https://github.com/ComputationWithBoundedResources/ara-inference
-   commit: 83a6f267cd3474ee41e90ddbbc17c0bce17081a1
+   commit: a6fe4de6416a9a38f91f24d850b03ee3c98fe487
  - git: https://github.com/ComputationWithBoundedResources/slogic
    commit: 378e82c0eaa265244f3a596f23bddcb0e91a23dd
  - git: https://github.com/ComputationWithBoundedResources/tct-common
