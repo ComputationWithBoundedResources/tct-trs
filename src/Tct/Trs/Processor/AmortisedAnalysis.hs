@@ -196,6 +196,12 @@ instance T.Processor Ara where
               let mInfTrees
                     | verboseOutput p = Just (documentsIT, documentsITNum)
                     | otherwise = Nothing
+              -- Force ARA's results here, so a failure inside them is caught below and not
+              -- raised later while TcT prints the proof or computes the certificate.
+              _ <- E.evaluate $
+                bigO `seq` length sigs `seq` length cfSigs `seq` length baseCtrs `seq`
+                length strictRls `seq` length weakRls `seq` RS.size strictRules' `seq`
+                RS.size strictDPs' `seq` ()
               return $
                 T.succeedWith
                   (Applicable . Order $ AraProof sigs cfSigs baseCtrs strictRls weakRls mInfTrees)
@@ -209,7 +215,11 @@ instance T.Processor Ara where
                       isNothing (araRuleShifting p) -- always finished
                      then T.Null
                      else T.Opt $ T.toId newProb'))
-          (\(_ :: ProgException) -> return $ T.abortWith (Applicable (Incompatible :: OrientationProof (AraProof F V))))
+          -- Any synchronous failure inside ARA (not only a 'ProgException') makes the processor
+          -- inapplicable instead of terminating TcT; asynchronous exceptions (timeouts) propagate.
+          (\(e :: E.SomeException) -> case E.fromException e of
+              Just (_ :: E.SomeAsyncException) -> E.throwIO e
+              Nothing -> return $ T.abortWith (Applicable (Incompatible :: OrientationProof (AraProof F V))))
 
 certification :: T.Complexity -> T.Optional T.Id T.Certificate -> T.Certificate
 certification comp cert = case cert of
